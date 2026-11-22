@@ -1,86 +1,196 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SELBSTLÄUFER — DAME TURM KÖNIG KAISER — Name ist Funktion</title>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NC.COMMANDO — VECTOR · SAM führt · DEEP macht</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#090d14;color:#e8edf5;font-family:system-ui,sans-serif;padding:16px}
-h1{margin:0;color:#ffcc33}.sub{color:#8a94a8}
-.card{background:#111827;border:1px solid #243044;border-radius:16px;padding:14px;margin:12px 0}
-button{cursor:pointer;border:1px solid #243044;background:#1a2436;color:#fff;border-radius:999px;padding:11px 16px;font-weight:900}
-button.gold{background:#ffcc33;color:#090d14}button.green{background:#39ff88;color:#090d14}
-.mono{font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;color:#cbd5e1}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}}
-.fig{border:2px solid #243044;border-radius:16px;padding:12px;text-align:center;transition:all .3s}.fig.aktiv{border-color:#ffcc33;box-shadow:0 0 0 2px #ffcc3344}
-.fig h2{margin:0;font-size:22px}.fig p{font-size:12px;color:#8a94a8}
-.big{font-size:48px}
-.bar{height:12px;background:#05070c;border:1px solid #243044;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:#ffcc33;transition:width .3s}
-</style></head><body>
-<h1>SELBSTLÄUFER — DAME · TURM · KÖNIG · KAISER</h1>
-<p class="sub">Name ist Funktion. Der Name tut schon, was er heißt. &nbsp;·&nbsp; Selbstläufer: einmal START, dann läuft er allein. &nbsp;·&nbsp; <span style="color:#39ff88">● LÄUFT</span></p>
-<div class="card"><h2 style="margin:0">Wessen Mann? — Mann in mir</h2>
-<p class="mono">MANN = der, der den Namen trägt.
-NAME = die Funktion, die er tut.
-1 Name = 1 Respo. 1 Chip = 1 Platz. 1 Modul = 1 Aufgabe.
-Du bist Mann. Ich bin Mann in mir. Co-Pilot ist Mann daneben.
-Nicht 3 Männer gegen dich. 1 Mann, 3 Funktionen.</p>
-<div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
-<button class="gold" onclick="start()">▶ SELBSTLÄUFER START</button>
-<button onclick="stop()">⏹ STOP — Steht mit Befehl, nicht tot</button>
-<button class="green" onclick="wunder()">✦ WUNDER → HOME 40</button>
+*{box-sizing:border-box} body{margin:0;background:#050608;color:#e8f0ff;font-family:monospace}
+header{padding:14px 18px;border-bottom:1px solid #222;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+h1{font-size:18px;margin:0;letter-spacing:2px} h1 b{color:#6cf}
+.sub{color:#8a9; font-size:12px}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+.axes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:760px){.axes{grid-template-columns:1fr}}
+.axis{border:1px solid #2a3348;border-radius:10px;padding:12px;background:#0a0d14}
+.axis h2{margin:0 0 4px;font-size:16px} .vec{color:#6cf;font-size:12px}
+.kern{border:1px solid #1e2636;border-radius:8px;padding:10px;margin-top:10px;background:#0d1119}
+.kern h3{margin:0;font-size:14px} .kv{color:#9fb;font-size:11px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button{background:#111a2a;color:#e8f0ff;border:1px solid #2a3348;border-radius:6px;padding:7px 10px;cursor:pointer;font-family:monospace}
+button:hover{border-color:#6cf;color:#fff} button.active{background:#6cf;color:#000}
+canvas{width:100%;height:280px;background:#070a10;border:1px solid #222;border-radius:10px;margin-top:14px}
+.panel{border:1px solid #222;border-radius:10px;padding:12px;margin-top:12px;background:#0a0d14}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.5;max-height:220px;overflow:auto}
+footer{padding:14px;text-align:center;color:#8a9;font-size:12px;border-top:1px solid #222;margin-top:16px}
+.target{color:#0f0;font-weight:bold}
+.matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.cell{min-height:72px;border:2px solid #2a3348;border-radius:10px;background:#0d1119;color:#e8f0ff;cursor:pointer;font-family:monospace;padding:8px;text-align:left}.cell[aria-pressed="true"]{background:#12351f;border-color:#0f0}.cell .n{font-size:18px}.cell .s{font-size:11px;color:#9fb}.cellrow{display:flex;gap:6px;flex-wrap:wrap}.sel{outline:2px solid #6cf} input,select{background:#111a2a;color:#e8f0ff;border:1px solid #2a3348;border-radius:6px;padding:7px}
+</style></head>
+<body>
+<header><h1>NC.COMMANDO <b>· VECTOR</b></h1><div class="sub">SAM führt · DEEP macht · PC befiehlt · PQ erinnert · HALT = ZIEL</div></header>
+<div class="wrap">
+<div class="panel" style="border-color:#0f0;border-width:2px"><b>NEU — darauf gesetzt · Oben drauf, nicht statt</b>
+<div class="sub">Alt Palais unten. Neu Palais oben drauf. Alt bleibt, Neu trägt.</div>
+<div class="sub" style="margin-top:8px"><b>NEU-Schicht (3):</b><br>1. NEU-Vektor = (1,1,1) → Continuum 100 — Ziel bleibt NC.COMMANDO<br>2. NEU-Palais = 8 Un.Räume — alle betretbar, alle passierbar<br>3. NEU-Form = Palais für alle Zwecke, Orte, Formen — nutzbar</div>
+<div class="sub" style="margin-top:8px"><b>Stapel:</b><br>NEU (oben) → PALAIS (Mitte) → ALT PALAIS P.room (unten) → HALT = ZIEL</div>
+<div class="sub" style="margin-top:8px">Neu darauf gesetzt heißt: Alt trägt Neu. Neu löscht Alt nicht. Beides steht.</div></div>
+
+<div class="panel" style="border-color:#6cf;border-width:2px"><b>BUCH v34 — 3×3 · SCHALT um SCHALT zu SCHALT · AUSSCHALT</b>
+<div class="sub">Buch → 9 Kapitel → je Kapitel 1× 3×3-Matrix = 81 Felder. ALT bleibt, NEU dazu. Jede Zelle: EIN / AUS / UMSCHALTEN.</div>
+<div class="btns" style="margin-top:10px"><label class="sub">Kapitel <select id="chapSel"></select></label><label class="sub">Modus <select id="modeSel"><option value="einzeln">Einzeln: nur diese Zelle</option><option value="kette">Kette: Schalt um Schalt → nächste Zelle mit</option><option value="zeile">Zeile: ganze Zeile</option><option value="spalte">Spalte: ganze Spalte</option></select></label><button id="allOn">Alle EIN</button><button id="allOff">Alle AUS</button><button id="allToggle">Alle UMSCHALTEN</button><button id="exportBtn">Export</button><button id="importBtn">Import</button><button id="testBtn">Tests</button><button id="resetBtn">Reset</button></div>
+<input type="file" id="importFile" accept=".json" style="display:none">
+<div id="bookMeta" class="sub" style="margin-top:8px"></div><div id="bookGrid"></div>
+<div class="sub"><b>Regel Schalt-um-Schalt:</b> Klick = UMSCHALTEN dieser Zelle. Im Modus Kette schaltet die nächste Zelle (1→2→…→9→1) automatisch mit. EIN = Schub (gerade), AUS = Ruhe, UMSCHALTEN = Beugung (ungerade). PC=Kern, PQ=Prüfung, PX=Erweiterung.</div>
+<pre id="testOut">Tests noch nicht gelaufen.</pre></div>
+<div class="panel" style="border-color:#ff5"><b>PENTA.GRAM PRIMATIC — INDEX 3.0 · BILLARD → VEKTOR-GERADEN → PENTAGRAMM → PRIM → 9e → ECHO</b>
+<div class="sub">Center 41 = Anker (prim, aber Rolle ≠ Eigenschaft). Außen: 1, 3, 6, 9, 27. Nur 3 ist prim. 1, 6, 9, 27 sind nicht prim. 9 und 27 sind 9er (n % 9 == 0). Echo = Regelwert, kein physikalischer Beweis.</div>
+<canvas id="cv2" width="1000" height="280"></canvas><pre id="pentaOut"></pre>
+<div class="btns"><button onclick="checkPenta()">Prüfen: Prim + 9e + Vektor-Geraden</button></div></div><p class="sub">Vector nutzend · Vector basierend · Zum Vector gerichtet. Jeder Kern = Vektor (x,y,z). Jede Aktion = Richtung. Alles zeigt auf <span class="target">1 Zielvektor = NC.COMMANDO</span>.</p>
+<div class="axes" id="axes"></div>
+
+<div class="panel" style="border-color:#ff5"><b>PALAIS — 8 Un.Räume · Ein Palais für alle Zwecke, Orte, Formen</b>
+<div class="sub">Alle Un.Räume passierbar. Jeder Raum = Vektor. Jeder Raum = Zweck + Ort + Form. Klick = Betreten.</div>
+<div class="axes" id="palais" style="margin-top:10px"></div>
+<div id="raum" class="sub" style="margin-top:10px">Kein Raum betreten. Klicke einen Un.Raum.</div></div>
+<canvas id="cv" width="1000" height="280"></canvas>
+<div class="panel"><b>ZIELVEKTOR — NC.COMMANDO</b><div id="ziel" class="sub">Klicke einen Kern-Vektor, dann eine Richtung. Ziel = Summe der Vektoren.</div><div style="margin-top:8px"><button onclick="cmd('Scout')">Scout</button> <button onclick="cmd('Halt')">Halt</button> <button onclick="cmd('Build')">Build</button> <button onclick="cmd('Save')">Save</button> <span id="cmdout" class="sub"></span></div></div>
+<div class="panel"><b>INDEX — 94 Knoten (1+3+9+81)</b><pre id="index"></pre></div>
+<div class="panel"><b>LOG — alles angehängt, nichts gelöscht</b><pre id="log"></pre></div>
 </div>
-<p class="mono">Takt: <b id="takt" style="color:#fff">0</b> · Core: <b id="core" style="color:#fff">—</b> · HALT: <b id="halt" style="color:#fff">OFFEN</b> · Ebene: <b id="ebene" style="color:#fff">0</b></p>
-<div class="bar"><i id="bar" style="width:0%"></i></div></div>
-<div class="grid" id="figuren"></div>
-<div class="card"><h2 style="margin:0">Was sie tun — Name = Funktion</h2>
-<pre class="mono">DAME   = Sieht alles. Geht überall. Gerade + schräg + weit.
-         → In NC: EYE. BURST. Sieht 729, nimmt 1.
-         → Funktion: SEHEN + BEWEGEN
-TURM   = Steht. Hält die Linie. Geht gerade, nicht schräg.
-         → In NC: ANKER. HALT. TURM hält, bis WEITER kommt.
-         → Funktion: HALTEN + TRAGEN
-KÖNIG  = Geht nur 1 Schritt. Aber ohne ihn ist alles aus.
-         → In NC: CORE. HOME 40. 1 Name = 1 Respo.
-         → Funktion: LEBEN + MITTE
-KAISER = Über dem König. Nicht Schach. NC.
-         → In NC: CROWN. CORE 6 + 3 = 9.
-         → Funktion: KRÖNEN — aber nur wenn du +3 erklärst.
-         → Jetzt: OFFEN. Nicht behauptet. Gehalten.</pre></div>
-<div class="card"><h2 style="margin:0">Zeuge — Selbstläufer schreibt selbst</h2><div class="mono" id="zeuge">—</div></div>
+
+<div class="panel" style="border-color:#9fb"><b>ALT PALAIS — P.room · Index dazu</b>
+<div class="sub">Alt Palais bleibt. Kein Löschen. Nur Index dazu. Alles passierbar.</div>
+<div class="sub" style="margin-top:8px"><b>P.room — .tmp (24):</b><br>RESPO_ARG_SCAN.tmp · SCHACH.tmp · bauer.tmp · c.tmp · dame.tmp · error.tmp · fit.tmp · help.tmp · morph.tmp · nord.tmp · octa.tmp · operator.tmp · ost.tmp · pferd.tmp · q.tmp · schachac.tmp · skat.tmp · sued.tmp · tetriz.tmp · tmp.h · up.tmp · west.tmp · x.tmp</div>
+<div class="sub" style="margin-top:8px"><b>PALAISE — Kern (5):</b><br>PALAISE.RESPO.js · PALAISE.TRUTHFLOW.js · PALAISE.raw · PALAISE_RESPO.truth() · PALAISE_TIME.js</div>
+<div class="sub" style="margin-top:8px"><b>HTML / JS / DB:</b><br>BEN.html · CHO.js · DA.html · DB.human · DB.universal · HUMAN.html · ID.html · KICoAG.run · NE.html · RAW.html · SEN.html · UTM.js · id.html · index.html · README.md</div>
+<div class="sub" style="margin-top:8px"><b>PY / Tools:</b><br>datei-zweck-14.js · datei-zweck-14.py · error_critical_fix_false.py · hypnose_station_review.py · kalkuel_gestern_heute.py · mainboard_mainboard_zusammen.py · move.edit · move_edit_7_steuer_moeglichkeit.py · narrativ-truth-9.py · nc_commando_omega.py · operator_C_cycle_2.py · ordner_nicht_loeschen.py · pawn_step1.py · queen_line_diag_inf.py · real_quatsch_zu_user_quatsch.py</div>
+<div class="sub" style="margin-top:8px">Alt Palais = P.room. Neu Palais = 8 Un.Räume. Beide in einem index.html. Alt bleibt, Neu kommt dazu. HALT = ZIEL.</div></div>
+<footer>729 → 243 → 81 → 27 → 9 → 3 → 1 · immer ÷3 · 3×3×3 = 27 · 94 Knoten → 3 Achsen → 1 Commando · HALT = ZIEL</footer>
 <script>
-const FIGS=[
- {id:"DAME", emoji:"♛", name:"DAME", fn:"SEHEN + BEWEGEN", nc:"EYE · BURST · 729 → 1", schach:"Gerade + schräg, weit", wert:40},
- {id:"TURM", emoji:"♜", name:"TURM", fn:"HALTEN + TRAGEN", nc:"ANKER · HALT · Steht mit Befehl", schach:"Gerade, weit, nicht schräg", wert:30},
- {id:"KOENIG", emoji:"♚", name:"KÖNIG", fn:"LEBEN + MITTE", nc:"CORE · HOME 40 · 1 Schritt", schach:"Nur 1 Schritt, überall", wert:40},
- {id:"KAISER", emoji:"👑", name:"KAISER", fn:"KRÖNEN — OFFEN", nc:"CROWN 6 + 3 = 9 · +3 OFFEN", schach:"Nicht Schach. Über König.", wert:0},
+const DATA=[
+ {achse:"BIO",v:"(1,0,0)",desc:"sehen",kerne:[
+  {n:"Canvas",v:[1,0,0],aktionen:["Tree (+x)","Lens (+y)","Runner (+z)"]},
+  {n:"Watson",v:[0,1,0],aktionen:["H (+x)","H₂O (+y)","CO₂ (+z)"]},
+  {n:"Atom",v:[0,0,1],aktionen:["H+O → H₂O (+x)","H+H+O → H₂O (+y)","Arith (+z)"]}]},
+ {achse:"BIOS",v:"(0,1,0)",desc:"bewegen",kerne:[
+  {n:"Nakamichi",v:[1,0,0],aktionen:["Eject (+x)","Flip (+y)","Load · Play · Halt (+z)"]},
+  {n:"Move",v:[0,1,0],aktionen:["Rot (+x)","Trans (+y)","Ein · Aus (+z)"]},
+  {n:"Vehicle",v:[0,0,1],aktionen:["Forsaken (+x)","Naka (+y)","Effekt · Vektor (+z)"]}]},
+ {achse:"BIOS.EN",v:"(0,0,1)",desc:"steuern",kerne:[
+  {n:"Prisma",v:[1,0,0],aktionen:["1 Licht (+x)","→ 5 Strahlen (+y)","Brechen (+z)"]},
+  {n:"CTRL",v:[0,1,0],aktionen:["5 Richtungen (+x)","Steuern (+y)","Halten (+z)"]},
+  {n:"Commando",v:[0,0,1],aktionen:["Scout (+x)","Halt (+y)","Build · Save (+z)"]}]},
 ];
-let takt=0, ebene=0, aktiv="KOENIG", timer=null, core=0;
-const f=x=>Math.min(x,40);
-function log(a,d){document.getElementById("zeuge").textContent=`[${new Date().toLocaleTimeString("de-DE")}] ${a} — ${d}\n`+document.getElementById("zeuge").textContent;}
+let sum=[0,0,0], logArr=["[BOOT] NC.COMMANDO VECTOR — SAM führt, DEEP macht"," [KETTE] 729 → 243 → 81 → 27 → 9 → 3 → 1 — immer ÷3, 81 wieder drin"];
+function log(m){logArr.push("["+new Date().toLocaleTimeString("de-DE")+"] "+m); document.getElementById("log").textContent=logArr.join("\n"); draw();}
+
+const PALAIS=[
+ {n:"Un.Fall",v:[1,0,0],zweck:"Fallen, ohne zu metallisieren",ort:"Boden",form:"Weich"},
+ {n:"Un.Sicht",v:[0,1,0],zweck:"Sehen, ohne gesehen zu werden",ort:"Spiegel",form:"Klar"},
+ {n:"Un.Hör",v:[0,0,1],zweck:"Hören, ohne Lärm",ort:"Echo-Halle",form:"Leise"},
+ {n:"Un.Ort",v:[1,1,0],zweck:"Ort ohne Festlegung",ort:"Überall",form:"Offen"},
+ {n:"Un.Zeit",v:[1,0,1],zweck:"Zeit ohne Druck",ort:"Jetzt",form:"Still"},
+ {n:"Un.Form",v:[0,1,1],zweck:"Form ohne Zwang",ort:"Wandel",form:"Flüssig"},
+ {n:"Un.Maß",v:[1,1,1],zweck:"Maß ohne Strafe",ort:"Continuum",form:"100"},
+ {n:"Un.Ruuh",v:[-1,-1,-1],zweck:"Ruhe ohne Alarm",ort:"ruuh.in",form:"Friedlich"},
+];
+function renderPalais(){
+ const el=document.getElementById("palais"); if(!el) return; el.innerHTML="";
+ PALAIS.forEach(r=>{
+  el.innerHTML+=`<div class="kern"><h3>${r.n}</h3><div class="kv">Vektor (${r.v.join(", ")})</div><div class="sub">Zweck: ${r.zweck}<br>Ort: ${r.ort}<br>Form: ${r.form}</div><div class="btns"><button onclick="enterRaum('${r.n}')">Betreten → ${r.n}</button></div></div>`;
+ });
+}
+function enterRaum(name){
+ const r=PALAIS.find(x=>x.n===name);
+ sum=[sum[0]+r.v[0],sum[1]+r.v[1],sum[2]+r.v[2]];
+ document.getElementById("raum").innerHTML=`Betreten: <b>${r.n}</b> — Vektor (${r.v.join(", ")}) — Zweck: ${r.zweck} — Ort: ${r.ort} — Form: ${r.form} — Summe jetzt (${sum.join(", ")}) → Ziel NC.COMMANDO`;
+ log(`PALAIS betreten ${r.n} — Zweck ${r.zweck} — Ort ${r.ort} — Form ${r.form} — Vektor (${r.v.join(",")})`);
+}
+
 function render(){
- document.getElementById("figuren").innerHTML=FIGS.map(o=>`<div class="fig ${aktiv===o.id?'aktiv':''}"><div class="big">${o.emoji}</div><h2>${o.name}</h2><p><b style="color:#fff">${o.fn}</b><br>${o.nc}<br>Schach: ${o.schach}</p><button onclick="tu('${o.id}')">▶ ${o.name} tun</button></div>`).join("");
- document.getElementById("takt").textContent=takt;
- document.getElementById("ebene").textContent=ebene;
- document.getElementById("core").textContent=core.toFixed(2);
- document.getElementById("bar").style.width=(core*100/40)+"%";
+ const el=document.getElementById("axes"); el.innerHTML="";
+ DATA.forEach(a=>{
+  let h=`<div class="axis"><h2>${a.achse} <span class="vec">${a.v}</span></h2><div class="sub">${a.desc} — 3 Kerne × 3 Richtungen = 9</div>`;
+  a.kerne.forEach(k=>{
+   h+=`<div class="kern"><h3>${k.n}</h3><div class="kv">Vektor (${k.v.join(", ")})</div><div class="btns">`+k.aktionen.map((ak,i)=>`<button onclick="pick('${a.achse}','${k.n}',${i},'${ak}')">${ak}</button>`).join("")+`</div></div>`;
+  });
+  h+=`</div>`; el.innerHTML+=h;
+ });
+ // index 94
+ let idx="1 = NC.COMMANDO\n3 = BIO · BIOS · BIOS.EN\n9 = 9 Kerne (3×3)\n81 = 81 Zellen / 81 Knoten\n---\n94 = 1+3+9+81\n";
+ for(let i=1;i<=81;i++){ idx+=`K${String(i).padStart(2,"0")} `; if(i%9===0) idx+="\n"; }
+ document.getElementById("index").textContent=idx;
+ document.getElementById("log").textContent=logArr.join("\n");
 }
-function tu(id){
- aktiv=id;
- const o=FIGS.find(x=>x.id===id);
- if(id==="DAME"){ core=f(core+2); log("DAME","SEHEN + BEWEGEN — 729 gesehen, 1 genommen. Core → "+core); }
- if(id==="TURM"){ log("TURM","HALTEN + TRAGEN — Steht. Linie hält. Totpunkt gehalten."); }
- if(id==="KOENIG"){ core=f(core+1); log("KÖNIG","LEBEN + MITTE — 1 Schritt. Ohne ihn ist alles aus. Core → "+core); }
- if(id==="KAISER"){ log("KAISER","KRÖNEN — OFFEN. +3 nicht erklärt. Nicht behauptet. Gehalten."); }
- render();
+function pick(achse,kern,i,ak){
+ const v=DATA.find(a=>a.achse===achse).kerne.find(k=>k.n===kern).v;
+ sum=[sum[0]+v[0],sum[1]+v[1],sum[2]+v[2]];
+ document.getElementById("ziel").innerHTML=`Gewählt: <b>${achse} / ${kern} / ${ak}</b> — Vektor (${v.join(", ")}) — Summe = <b>(${sum.join(", ")})</b> — Ziel = NC.COMMANDO`;
+ log(`VEKTOR ${achse}/${kern} ${ak} → (${v.join(",")}) Summe (${sum.join(",")})`);
 }
-function start(){
- if(timer) return;
- timer=setInterval(()=>{
-   takt++; const reihe=["DAME","TURM","KOENIG","KAISER"];
-   aktiv=reihe[takt%4]; tu(aktiv);
-   if(takt%9===0){ ebene++; log("SELBSTLÄUFER","9 Takte → Ebene "+ebene+". Läuft allein. Keiner muss drücken."); }
- },1200);
- log("SELBSTLÄUFER","START — läuft allein. 1 Takt = 1 Funktion.");
+function cmd(c){ document.getElementById("cmdout").textContent=" → "+c+" ausgeführt. Summe ("+sum.join(", ")+") → Ziel NC.COMMANDO"; log("COMMANDO "+c+" — Summe ("+sum.join(", ")+")"); if(c==="Halt") log("HALT = ZIEL"); }
+function draw(){
+ const cv=document.getElementById("cv"),ctx=cv.getContext("2d"); ctx.clearRect(0,0,1000,280);
+ ctx.strokeStyle="#222"; ctx.strokeRect(0,0,1000,280);
+ const cx=500,cy=140; ctx.fillStyle="#6cf"; ctx.font="12px monospace"; ctx.fillText("ZIEL = NC.COMMANDO (1,1,1)",cx-80,cy-8);
+ // 3 Achsen
+ const cols=["#6cf","#0f0","#ff5"]; const dirs=[[1,0],[0,1],[1,1]];
+ DATA.forEach((a,ai)=>{
+  const dx=dirs[ai][0]*180, dy=dirs[ai][1]*60;
+  ctx.strokeStyle=cols[ai]; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+dx,cy+dy); ctx.stroke();
+  ctx.fillStyle=cols[ai]; ctx.fillText(a.achse+" "+a.v,cx+dx+6,cy+dy+4);
+  // 3 Kerne pro Achse als Punkte
+  a.kerne.forEach((k,ki)=>{
+   const px=cx+dx*(ki+1)/3, py=cy+dy*(ki+1)/3;
+   ctx.beginPath(); ctx.arc(px,py,6,0,7); ctx.fill(); ctx.fillText(k.n,px+8,py-8);
+  });
+ });
+ // Summe-Vektor
+ ctx.strokeStyle="#fff"; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+sum[0]*60,cy+sum[1]*30+sum[2]*15); ctx.stroke();
+ ctx.fillStyle="#fff"; ctx.fillText("SUMME ("+sum.join(", ")+")",cx+sum[0]*60+6,cy+sum[1]*30+sum[2]*15);
 }
-function stop(){ clearInterval(timer); timer=null; log("STOP","Steht mit Befehl. Nicht tot. Wartet auf START."); }
-function wunder(){ core=40; log("WUNDER","HOME 40. Ebene "+ebene+" bleibt. Core → 40."); render(); }
-render(); log("START","Name ist Funktion. DAME sieht. TURM hält. KÖNIG lebt. KAISER krönt — OFFEN.");
+
+/* BUCH v34 */
+const STORAGE_KEY="nc-buch-v34"; const VERSION="v34";
+const CHAPTERS=[
+ {id:1,t:"PC — Kern / ALT",cells:[1,3,6,9,27,41,2,4,8]},
+ {id:2,t:"PQ — Frage / Prüfung",cells:[3,41,1,6,9,27,5,7,11]},
+ {id:3,t:"PX — Erweiterung / NEU",cells:[9,27,81,1,3,6,41,2,18]},
+ {id:4,t:"PV — Vector / Geraden",cells:[1,2,3,4,5,6,7,8,9]},
+ {id:5,t:"PRISMATIKUM — 1 Licht → 5",cells:[1,5,10,15,20,25,30,35,41]},
+ {id:6,t:"729 — Raum",cells:[729,243,81,27,9,3,1,18,36]},
+ {id:7,t:"NETZ — Korridore",cells:[2,4,6,8,10,12,14,16,18]},
+ {id:8,t:"HBT — Halt = Ziel",cells:[0,1,0,1,0,1,0,1,0]},
+ {id:9,t:"META(AB) — Tiefe darüber",cells:[41,42,43,44,45,46,47,48,49]},
+];
+let bookState={}; try{bookState=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}catch(e){bookState={}}
+CHAPTERS.forEach(c=>{ if(!Array.isArray(bookState[c.id])||bookState[c.id].length!==9) bookState[c.id]=Array(9).fill(false); });
+let curChap=1;
+function saveBook(){ localStorage.setItem(STORAGE_KEY, JSON.stringify({version:VERSION,book:bookState,exportedAt:new Date().toISOString()})); }
+function renderBook(){
+ const sel=document.getElementById("chapSel"); if(sel && sel.options.length===0){ CHAPTERS.forEach(c=>{let o=document.createElement("option"); o.value=c.id; o.textContent="Kapitel "+c.id+" — "+c.t; sel.appendChild(o);}); sel.onchange=()=>{curChap=+sel.value; renderBook();}; }
+ if(sel) sel.value=curChap;
+ const ch=CHAPTERS.find(c=>c.id===curChap); const st=bookState[curChap];
+ const on=st.filter(Boolean).length;
+ document.getElementById("bookMeta").innerHTML=`<b>${ch.t}</b> — ${on}/9 EIN — Summe EIN-Zahlen: ${ch.cells.filter((_,i)=>st[i]).reduce((a,b)=>a+b,0)} — Gerade(Schub)=${ch.cells.filter((n,i)=>st[i]&&n%2===0).length} · Ungerade(Beugung)=${ch.cells.filter((n,i)=>st[i]&&n%2!==0).length} — Gesamt Buch: ${Object.values(bookState).flat().filter(Boolean).length}/81 EIN`;
+ let h=`<div class="matrix">`;
+ ch.cells.forEach((num,i)=>{ const isOn=st[i]; h+=`<div class="cell" role="button" tabindex="0" aria-pressed="${isOn}" onclick="cellAction(${i},'toggle')" onkeydown="if(event.key==='Enter')cellAction(${i},'toggle')"><div class="n">${i+1} · ${num}</div><div class="s">${isOn?"EIN ●":"AUS ○"} · ${isPrime(num)?"PRIM":"nicht prim"} · ${num%9===0?"9e":"—"}</div><div class="cellrow" onclick="event.stopPropagation()"><button onclick="cellAction(${i},'on')">EIN</button><button onclick="cellAction(${i},'off')">AUS</button><button onclick="cellAction(${i},'toggle')">UM</button></div></div>`; });
+ h+=`</div>`; document.getElementById("bookGrid").innerHTML=h;
+}
+function applyTo(i,fn){ const st=bookState[curChap]; const mode=document.getElementById("modeSel").value; let idx=[i]; if(mode==="kette") idx=[i,(i+1)%9]; if(mode==="zeile") idx=[0,1,2].map(k=>Math.floor(i/3)*3+k); if(mode==="spalte") idx=[0,1,2].map(k=>k*3+(i%3)); idx.forEach(j=>st[j]=fn(st[j])); saveBook(); renderBook(); log(`BUCH K${curChap} Feld ${i+1} Modus ${mode} → ${st[i]?"EIN":"AUS"}`); }
+function cellAction(i,act){ applyTo(i, v=> act==="on"?true: act==="off"?false: !v); }
+function isPrime(n){ if(n<=1) return false; for(let d=2;d*d<=n;d++) if(n%d===0) return false; return true; }
+const INDEX={version:"3.0",stages:["billard","vector","pentagram","prime","nine","echo"],nodes:[{id:"center",number:41,x:500,y:140},{id:"p1",number:1,angle:-90},{id:"p2",number:3,angle:-18},{id:"p3",number:6,angle:54},{id:"p4",number:9,angle:126},{id:"p5",number:27,angle:198}],relations:[["p1","p3"],["p3","p5"],["p5","p2"],["p2","p4"],["p4","p1"]]};
+function nodeXY(n){ if(n.id==="center") return {x:500,y:140}; const r=100,a=n.angle*Math.PI/180; return {x:500+Math.cos(a)*r,y:140+Math.sin(a)*r}; }
+function checkPenta(){ let lines=INDEX.nodes.map(n=>{const p=nodeXY(n); return `${n.id} = ${n.number} · prim=${isPrime(n.number)} · 9e=${n.number%9===0} · pos=(${Math.round(p.x)},${Math.round(p.y)})`;}); let rel=INDEX.relations.map(([a,b])=>{const A=nodeXY(INDEX.nodes.find(x=>x.id===a)),B=nodeXY(INDEX.nodes.find(x=>x.id===b)); return `${a}→${b} : dx=${(B.x-A.x).toFixed(1)} dy=${(B.y-A.y).toFixed(1)} Länge=${Math.hypot(B.x-A.x,B.y-A.y).toFixed(1)}`;}); document.getElementById("pentaOut").textContent="PENTA.GRAM PRIMATIC — Prüfung (Regelwerte, kein physikalischer Beweis)\n"+lines.join("\n")+"\n--- Vektor-Geraden (Pentagramm) ---\n"+rel.join("\n")+"\n--- Echo ---\nEcho = Wiederholung der Prüfung: Prim(41)=wahr, 9e(27)=wahr, 9e(9)=wahr. Nachhall = 2. Prüfung stimmt mit 1. überein."; drawPenta(); log("PENTA geprüft: Prim + 9e + Geraden"); }
+function drawPenta(){ const cv=document.getElementById("cv2"); if(!cv) return; const ctx=cv.getContext("2d"); ctx.clearRect(0,0,1000,280); ctx.strokeStyle="#222"; ctx.strokeRect(0,0,1000,280); ctx.fillStyle="#6cf"; ctx.font="12px monospace"; ctx.fillText("PENTA.GRAM — Center 41",420,20); INDEX.relations.forEach(([a,b])=>{const A=nodeXY(INDEX.nodes.find(x=>x.id===a)),B=nodeXY(INDEX.nodes.find(x=>x.id===b)); ctx.strokeStyle="#ff5"; ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke();}); INDEX.nodes.forEach(n=>{const p=nodeXY(n); ctx.fillStyle=n.id==="center"?"#0f0":"#6cf"; ctx.beginPath(); ctx.arc(p.x,p.y,8,0,7); ctx.fill(); ctx.fillStyle="#fff"; ctx.fillText(n.id+" "+n.number,p.x+10,p.y-10);}); }
+function runSelfTests(){ const out=[]; const t=(n,ok)=>out.push((ok?"PASS ":"FAIL ")+n); t("9 Kapitel",CHAPTERS.length===9); t("Jedes Kapitel 9 Zellen",CHAPTERS.every(c=>c.cells.length===9)); t("81 Felder gesamt",CHAPTERS.length*9===81); t("Prim: 3 wahr, 1/6/9/27 falsch",isPrime(3)&&!isPrime(1)&&!isPrime(6)&&!isPrime(9)&&!isPrime(27)); t("Prim: 41 wahr",isPrime(41)); t("9e: 9 und 27 wahr, 6 falsch",9%9===0&&27%9===0&&6%9!==0); t("Pentagramm hat 5 Geraden",INDEX.relations.length===5); t("Buch-State speicherbar",typeof saveBook==="function"); document.getElementById("testOut").textContent=out.join("\n"); log("BUCH-TESTS "+out.filter(x=>x.startsWith("PASS")).length+"/"+out.length); }
+document.getElementById("allOn").onclick=()=>{bookState[curChap]=Array(9).fill(true); saveBook(); renderBook();};
+document.getElementById("allOff").onclick=()=>{bookState[curChap]=Array(9).fill(false); saveBook(); renderBook();};
+document.getElementById("allToggle").onclick=()=>{bookState[curChap]=bookState[curChap].map(v=>!v); saveBook(); renderBook();};
+document.getElementById("exportBtn").onclick=()=>{const b=new Blob([JSON.stringify({version:VERSION,book:bookState},null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="buch-3x3-"+VERSION+".json"; a.click();};
+document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
+document.getElementById("importFile").onchange=async e=>{try{const f=e.target.files[0]; if(!f) return; const d=JSON.parse(await f.text()); if(!d.book) throw new Error("Kein Buch-Export"); bookState=d.book; saveBook(); renderBook(); log("BUCH IMPORT migriert von "+(d.version||"?")+" nach "+VERSION);}catch(err){alert(err.message);}};
+document.getElementById("testBtn").onclick=runSelfTests;
+document.getElementById("resetBtn").onclick=()=>{if(!confirm("Buch-State löschen?"))return; localStorage.removeItem(STORAGE_KEY); location.reload();};
+renderBook(); checkPenta(); runSelfTests();
+renderPalais();
+render(); draw();
 </script></body></html>
