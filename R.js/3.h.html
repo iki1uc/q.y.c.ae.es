@@ -1,8 +1,23 @@
-function atom_move(richtung) {
-  if (richtung === "W") ATOM.pos.y += 1;
-  if (richtung === "S") ATOM.pos.y -= 1;
-  if (richtung === "A") ATOM.pos.x -= 1;
-  if (richtung === "D") ATOM.pos.x += 1;
-  if (richtung === "Q") ATOM.pos.z += 1;
-  if (richtung === "E") ATOM.pos.z -= 1;
-}if ("WASDQE".indexOf(k) >= 0) { atom_move(k); }if ("WASDQE".indexOf(k) >= 0) { atom_move(k); }if ("WASDQE".indexOf(k) >= 0) { atom_move(k); } )( form sdamit struktur
+// )( — Form — 1x auf, 1x zu — Einzel-Move
+// ) — auf — ATOM Move
+// ( — zu — ATOM Move fertig
+// ) — auf — Tastatur
+// ( — zu — Tastatur fertig
+
+function atom_move(richtung) { // )
+  if (richtung === "W") ATOM.pos.y += 1; // 1x, nur 1
+  if (richtung === "S") ATOM.pos.y -= 1; // 1x, nur 1
+  if (richtung === "A") ATOM.pos.x -= 1; // 1x, nur 1
+  if (richtung === "D") ATOM.pos.x += 1; // 1x, nur 1
+  if (richtung === "Q") ATOM.pos.z += 1; // 1x, nur 1
+  if (richtung === "E") ATOM.pos.z -= 1; // 1x, nur 1
+} // (
+
+// )( — 1x Tastatur, nicht 3x
+document.addEventListener("keydown", function (e) { // )
+  var k = e.key.toUpperCase();
+  if ("WASDQE".indexOf(k) >= 0) { // )
+    e.preventDefault();
+    atom_move(k); // 1x, nur 1x, Einzel-Move
+  } // (
+}); // (
