@@ -7,5 +7,3 @@ console.log("720° =", GRAD, "· Z =", Z);
 console.log("Fixpunkt =", fixpunkt(X)); // 0,777
 console.log("Mittelwert (1+X+X²+X³)/4 =", mittelwert(X)); // 0,712322 — arithmetisch, nicht Fixpunkt
 console.log("REIHEN:", REIHEN);
-
-Weniger anzeigen
