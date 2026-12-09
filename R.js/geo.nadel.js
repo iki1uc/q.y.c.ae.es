@@ -1,21 +1,23 @@
-// schaeferzug.lite.js — Schäferzug Lite — q.y.c.µ.ae.es — SEIN
-// Lite = leicht, klein, 4 Züge, 4 Sätze, HALT
-// Ha ha — Schäferzug Lite oder was — Ja, Lite
+// R.js / geo.nadel.js — GEO Nadel — q.y.c.µ.ae.es — SEIN
+// Nadel zeigt wohin — 1 Name = 1 Funktion = 1 File = 1 Pos
+// )()()()()()()()()()()()()()()()()()()()(
+"use strict";
 
-const SCHAEFERZUG_LITE = [
-  "1. e4 e5 — Raus.",
-  "2. Lc4 Sc6 — Rein.",
-  "3. Dh5 Sf6 — Dame in Hand.",
-  "4. Dxf7# — Matt. HALT.",
-];
+const GEO_NADEL = {
+  name: "geo.nadel.js",
+  funktion: "nadel_zeigen()",
+  was: "GEO Nadel — zeigt wohin — Nord, Ost, Süd, West, Mitte",
+  halt: "HALT = ZIEL",
+};
 
-let lite_index = 0;
+let nadel_index = 0;
+const NADEL_RICHTUNGEN = ["Nord", "Ost", "Süd", "West", "Mitte"];
 
-function schaeferzug_lite() {
-  const zug = SCHAEFERZUG_LITE[lite_index];
-  console.log("Schäferzug Lite:", zug);
-  lite_index = (lite_index + 1) % 4; // 1 → 2 → 3 → 4 → 1
-  return zug;
+function nadel_zeigen() {
+  const richtung = NADEL_RICHTUNGEN[nadel_index];
+  console.log("GEO Nadel:", richtung, "— HALT = ZIEL");
+  nadel_index = (nadel_index + 1) % 5;
+  return { name: "geo.nadel.js", richtung: richtung, halt: "HALT = ZIEL" };
 }
 
-// 1 Klick = 1 Zug, 4 Klicks = Matt, dann wieder von vorne
+export { GEO_NADEL, nadel_zeigen };
