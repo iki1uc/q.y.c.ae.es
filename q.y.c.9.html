@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NC.OS · 729 · Algorithmisiert</title>
+<meta name="theme-color" content="#0b0f14">
+<style>
+:root {
+  --bg:#0b0f14; --panel:#141a22; --panel2:#1b2430; --border:#2c3645;
+  --text:#e6edf3; --muted:#9fb0c3; --accent:#4da3ff; --success:#45d483;
+  --danger:#ff6b6b; --gold:#ffd700;
+}
+* { box-sizing:border-box }
+html,body { margin:0; min-height:100% }
+body {
+  background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  padding-bottom:76px; padding-top:env(safe-area-inset-top);
+}
+header {
+  position:sticky; top:0; z-index:20; padding:12px;
+  background:var(--panel); border-bottom:1px solid var(--border);
+}
+header b { font-size:18px }
+.sub,.muted { color:var(--muted); font-size:12px; line-height:1.5 }
+#statusBar {
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;
+  margin-top:8px; padding:8px; background:#181818;
+  border:1px solid var(--border); border-radius:10px; font-size:12px;
+}
+#statusBar .gold { color:var(--gold) }
+main { max-width:980px; width:100%; margin:auto; padding:8px }
+.panel {
+  margin-bottom:10px; padding:12px; background:var(--panel);
+  border:1px solid var(--border); border-radius:12px;
+}
+.panel h2,.panel h3 { margin:0 0 8px; color:#9ef; font-size:14px }
+button,select,input,textarea {
+  color:var(--text); background:var(--panel2);
+  border:1px solid var(--border); border-radius:10px;
+  padding:10px; font:inherit;
+}
+button { min-height:44px; cursor:pointer }
+button:hover { border-color:var(--accent) }
+button:disabled { opacity:.45; cursor:not-allowed }
+button.primary { background:#123a2a; border-color:var(--success) }
+button.warn { background:#3a1a1a; border-color:var(--danger) }
+input,select,textarea { width:100%; background:#0f141b }
+textarea { resize:vertical; line-height:1.5 }
+.row { display:flex; flex-wrap:wrap; gap:8px }
+.row > * { flex:1 1 140px }
+#breadcrumb {
+  margin:8px; padding:10px; overflow-x:auto; white-space:nowrap;
+  background:var(--panel); border:1px solid var(--border); border-radius:10px;
+  font-size:13px;
+}
+#breadcrumb button {
+  min-height:30px; padding:4px 8px; border:0; background:transparent;
+  color:var(--accent);
+}
+#breadcrumb button.current { color:var(--gold); font-weight:bold }
+.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px }
+.grid button { min-height:72px; font-size:20px }
+.grid button.has { border-color:var(--success) }
+.grid button.leaf { border-color:var(--gold) }
+.tab { display:none }
+.tab.active { display:block }
+.result {
+  margin-top:8px; padding:10px; background:var(--panel2);
+  border:1px solid var(--border); border-radius:10px; cursor:pointer;
+}
+pre,.output {
+  white-space:pre-wrap; overflow:auto; padding:10px;
+  background:#0f141b; border:1px solid var(--border); border-radius:10px;
+}
+#log { max-height:40vh; font-size:12px }
+#bottomNav {
+  position:fixed; z-index:30; bottom:0; left:0; right:0;
+  display:grid; grid-template-columns:repeat(4,1fr);
+  background:#1a1a1a; border-top:1px solid #333;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+#bottomNav button { border:0; border-right:1px solid #333; border-radius:0 }
+#bottomNav button.active { color:var(--gold); background:#222 }
+@media(min-width:760px) {
+  .grid button { min-height:88px; font-size:24px }
+}
+</style>
+</head>
+<body>
+<header>
+  <b>NC.OS · 729</b>
+  <span class="sub"> algorithmisierte Matrix · ROOT = JA</span>
+  <div id="statusBar">
+    <span id="level">LEVEL 0</span>
+    <span id="node">ROOT</span>
+    <span id="haltState">HALT: AUS</span>
+    <span>SEEK: <b id="seek">0</b></span>
+    <span class="gold">729 BLÄTTER · TIEFE 6</span>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button onclick="goRoot()">⌂ ROOT</button>
+    <button onclick="toggleHalt()">HALT UMSCHALTEN</button>
+    <button class="primary" onclick="appendLog('SEEK protokolliert')">SEEK PROTOKOLLIEREN</button>
+    <button onclick="showTab('log')">LETZTER STAND → LOG</button>
+  </div>
+</header>
+
+<div id="breadcrumb"></div>
+
+<main>
+  <section class="tab active" id="matrixTab">
+    <div class="panel">
+      <h3>MATRIX 3×3 — 6 EBENEN</h3>
+      <p class="muted">
+        Jeder Knoten hat bis zu 9 direkte Felder zur Navigation; der Datenbaum
+        besitzt pro Knoten 3 Kinder. Die 729 Blätter entstehen aus 3⁶ Pfaden.
+      </p>
+      <div class="row">
+        <button onclick="goBack()">← ZURÜCK</button>
+        <button onclick="goRoot()">⌂ ROOT</button>
+        <button onclick="openPathPrompt()">PFAD EINGEBEN</button>
+      </div>
+      <div class="grid" id="grid" style="margin-top:10px"></div>
+    </div>
+
+    <div class="panel">
+      <h3>ALGORITHMUS — REDUKTION</h3>
+      <p class="muted">
+        Jeweils drei benachbarte Texte werden deterministisch zu einem Elterntext
+        verbunden. Leere Eingaben werden übersprungen. Die Transformation
+        erzeugt die Ebenen 729 → 243 → 81 → 27 → 9 → 3 → 1.
+      </p>
+      <div class="row">
+        <button class="primary" onclick="runReduction()">REDUKTION BERECHNEN</button>
+        <button onclick="copyOutput('reductionOutput')">ERGEBNIS KOPIEREN</button>
+      </div>
+      <pre id="reductionOutput" class="output">(Noch nicht berechnet)</pre>
+      <div id="reductionLevels" class="muted"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="editorTab">
+    <div class="panel">
+      <h3>EDITOR — TEXTDATEN</h3>
+      <div class="row">
+        <select id="formatSelect"></select>
+        <button class="primary" onclick="saveCurrent()">SPEICHERN</button>
+      </div>
+      <textarea id="editor" rows="12" placeholder="Text für den ausgewählten Knoten"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button onclick="copyEditor()">KOPIEREN</button>
+        <button onclick="downloadCurrentTXT()">TXT DOWNLOAD</button>
+        <button onclick="appendLog('Editor-Text protokolliert')">LOG ANHÄNGEN</button>
+      </div>
+      <h3 style="margin-top:14px">VORSCHAU</h3>
+      <pre id="preview"></pre>
+    </div>
+  </section>
+
+  <section class="tab" id="searchTab">
+    <div class="panel">
+      <h3>SUCHE</h3>
+      <div class="row">
+        <input id="searchBox" placeholder="Text oder Pfad suchen">
+        <button class="primary" onclick="searchNodes()">⌕ SUCHEN</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="gotoId" type="number" min="1" max="729" placeholder="Blatt-ID 1–729">
+        <button onclick="gotoId()">ID ÖFFNEN</button>
+        <input id="gotoPath" placeholder="Pfad, z.B. 1.2.3.1.2.3">
+        <button onclick="gotoPath()">PFAD ÖFFNEN</button>
+      </div>
+      <div id="results"></div>
+    </div>
+    <div class="panel">
+      <h3>IMPORT / EXPORT</h3>
+      <div class="row">
+        <button onclick="exportJSON()">JSON EXPORT</button>
+        <button onclick="exportTXT()">TXT EXPORT</button>
+        <button class="warn" onclick="resetAll()">RESET</button>
+      </div>
+      <label class="muted">JSON importieren
+        <input id="importFile" type="file" accept=".json,application/json">
+      </label>
+      <div id="importReport" class="muted"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="logTab">
+    <div class="panel">
+      <h3>LOG — APPEND ONLY</h3>
+      <div class="row">
+        <button onclick="appendLog('Manueller Eintrag')">+ EINTRAG</button>
+        <button onclick="exportJSON()">JSON EXPORT</button>
+      </div>
+      <pre id="log" style="margin-top:10px"></pre>
+    </div>
+    <div class="panel">
+      <h3>STATUS</h3>
+      <pre id="statusDetail"></pre>
+    </div>
+  </section>
+</main>
+
+<nav id="bottomNav">
+  <button class="active" data-tab="matrix" onclick="showTab('matrix')">◼ Matrix</button>
+  <button data-tab="editor" onclick="showTab('editor')">✎ Editor</button>
+  <button data-tab="search" onclick="showTab('search')">⌕ Suche</button>
+  <button data-tab="log" onclick="showTab('log')">☰ Log</button>
+</nav>
+
+<script>
+"use strict";
+
+const APP_VERSION = "2.0.0";
+const STORAGE_KEY = "NC_OS_729_V2";
+const DEPTH = 6;
+const BRANCHES = 3;
+const FORMATS = [
+  "PLAIN", "NOTE", "RULE", "CODE", "HTML", "JS",
+  "PQ", "PC", "NODE", "CHAIN", "STORY", "EXPORT"
+];
+
+let state = {
+  version: APP_VERSION,
+  halt: false,
+  seek: 0,
+  nav: [],
+  log: [],
+  tree: null
+};
+
+const $ = id => document.getElementById(id);
+
+function createNode(path) {
+  return {
+    id: path.length ? path.join(".") : "ROOT",
+    path: [...path],
+    level: path.length,
+    text: "",
+    format: "PLAIN",
+    children: [],
+    created: new Date().toISOString(),
+    modified: new Date().toISOString()
+  };
+}
+
+function grow(node, remainingDepth) {
+  if (remainingDepth <= 0) return;
+  for (let i = 1; i <= BRANCHES; i++) {
+    const child = createNode([...node.path, i]);
+    node.children.push(child);
+    grow(child, remainingDepth - 1);
+  }
+}
+
+function buildTree() {
+  const root = createNode([]);
+  grow(root, DEPTH);
+  return root;
+}
+
+function countNodes(node) {
+  return 1 + node.children.reduce((sum, child) => sum + countNodes(child), 0);
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    console.error("Speichern fehlgeschlagen:", error);
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+
+    const loaded = JSON.parse(raw);
+    if (!loaded || !loaded.tree || !Array.isArray(loaded.log)) return false;
+    if (loaded.version !== APP_VERSION) return false;
+
+    state = loaded;
+    return true;
+  } catch (error) {
+    console.error("Laden fehlgeschlagen:", error);
+    return false;
+  }
+}
+
+function getCurrentNode() {
+  let node = state.tree;
+  for (const index of state.nav) {
+    if (!node.children[index]) return state.tree;
+    node = node.children[index];
+  }
+  return node;
+}
+
+function leafIdFromPath(path) {
+  let value = 0;
+  for (const part of path) value = value * BRANCHES + (part - 1);
+  return value + 1;
+}
+
+function findNode(path) {
+  let node = state.tree;
+  for (const part of path) {
+    node = node.children[part - 1];
+    if (!node) return null;
+  }
+  return node;
+}
+
+function refresh() {
+  const node = getCurrentNode();
+  const isLeaf = state.nav.length === DEPTH;
+
+  $("level").textContent = `LEVEL ${state.nav.length}${isLeaf ? " · BLATT" : ""}`;
+  $("node").textContent = isLeaf
+    ? `CANVAS #${leafIdFromPath(state.nav)} · ${state.nav.join(".")}`
+    : `ROOT${state.nav.length ? " → " + state.nav.join(" → ") : ""}`;
+  $("haltState").textContent = `HALT: ${state.halt ? "AN" : "AUS"}`;
+  $("seek").textContent = state.seek;
+
+  renderBreadcrumb();
+  renderGrid();
+  renderEditor();
+  renderLog();
+  renderStatus();
+}
+
+function renderBreadcrumb() {
+  const container = $("breadcrumb");
+  container.replaceChildren();
+
+  const rootButton = document.createElement("button");
+  rootButton.textContent = "ROOT";
+  rootButton.onclick = goRoot;
+  container.appendChild(rootButton);
+
+  state.nav.forEach((part, index) => {
+    const separator = document.createTextNode(" → ");
+    const button = document.createElement("button");
+    button.textContent = String(part + 1);
+    if (index === state.nav.length - 1) button.classList.add("current");
+    button.onclick = () => {
+      state.nav = state.nav.slice(0, index + 1);
+      saveState();
+      refresh();
+    };
+    container.append(separator, button);
+  });
+}
+
+function renderGrid() {
+  const container = $("grid");
+  container.replaceChildren();
+
+  const node = getCurrentNode();
+  node.children.forEach((child, index) => {
+    const button = document.createElement("button");
+    button.textContent = `KIND ${index + 1}${child.text ? " ●" : ""}`;
+    button.title = `${child.id}${child.text ? " · " + child.text.slice(0, 80) : " · leer"}`;
+    if (child.text) button.classList.add("has");
+    if (state.nav.length === DEPTH - 1) button.classList.add("leaf");
+    button.disabled = state.halt;
+    button.onclick = () => {
+      state.nav.push(index);
+      saveState();
+      refresh();
+    };
+    container.appendChild(button);
+  });
+
+  if (state.nav.length === DEPTH) {
+    const message = document.createElement("p");
+    message.className = "muted";
+    message.textContent = "Blatt erreicht. Text im Editor eingeben und speichern.";
+    container.appendChild(message);
+  }
+}
+
+function goRoot() {
+  if (state.halt) return;
+  state.nav = [];
+  saveState();
+  refresh();
+}
+
+function goBack() {
+  if (state.halt || !state.nav.length) return;
+  state.nav.pop();
+  saveState();
+  refresh();
+}
+
+function openPathPrompt() {
+  const input = prompt("Pfad mit 6 Zahlen von 1 bis 3, z. B. 2.1.3.1.2.3");
+  if (!input) return;
+  const path = parsePath(input, true);
+  if (!path) return alert("Ungültiger Pfad. Erwartet werden 6 Zahlen von 1 bis 3.");
+  state.nav = path.map(value => value - 1);
+  saveState();
+  refresh();
+}
+
+function parsePath(input, requireLeaf) {
+  const parts = input.trim().split(".").map(Number);
+  if (requireLeaf && parts.length !== DEPTH) return null;
+  if (!parts.length || parts.some(value =>
+    !Number.isInteger(value) || value < 1 || value > BRANCHES
+  )) return null;
+  return parts;
+}
+
+function showTab(name) {
+  document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+  $(`${name}Tab`).classList.add("active");
+  document.querySelectorAll("#bottomNav button").forEach(button => {
+    button.classList.toggle("active", button.dataset.tab === name);
+  });
+}
+
+function toggleHalt() {
+  state.halt = !state.halt;
+  saveState();
+  appendLog(`HALT = ${state.halt ? "AN" : "AUS"}`);
+  refresh();
+}
+
+function sanitize(text) {
+  return String(text).replace(/\u0000/g, "").slice(0, 50000);
+}
+
+function saveCurrent() {
+  if (state.halt) {
+    alert("HALT ist aktiv. Speichern ist blockiert.");
+    return;
+  }
+
+  const node = getCurrentNode();
+  node.text = sanitize($("editor").value);
+  node.format = $("formatSelect").value;
+  node.modified = new Date().toISOString();
+  saveState();
+  appendLog(`Gespeichert: ${node.id} [${node.format}]`);
+  refresh();
+}
+
+function renderEditor() {
+  const node = getCurrentNode();
+  $("editor").value = node.text || "";
+  $("formatSelect").value = node.format || "PLAIN";
+  $("preview").textContent =
+    `ID: ${node.id}\nPFAD: ${node.path.join(" → ") || "ROOT"}` +
+    `\nFORMAT: ${node.format}\nLEVEL: ${node.level}\n\n${node.text || "(leer)"}`;
+}
+
+function searchNodes() {
+  const term = $("searchBox").value.trim().toLowerCase();
+  const results = $("results");
+  results.replaceChildren();
+
+  if (!term) {
+    results.textContent = "Bitte einen Suchbegriff eingeben.";
+    return;
+  }
+
+  const matches = [];
+  (function walk(node) {
+    if ((node.text || "").toLowerCase().includes(term) ||
+        node.path.join(".").includes(term)) {
+      matches.push(node);
+    }
+    node.children.forEach(walk);
+  })(state.tree);
+
+  if (!matches.length) {
+    results.textContent = `Keine Treffer für „${term}“.`;
+    return;
+  }
+
+  matches.slice(0, 50).forEach(node => {
+    const item = document.createElement("div");
+    item.className = "result";
+
+    const title = document.createElement("b");
+    title.textContent = node.id;
+
+    const text = document.createElement("div");
+    text.className = "muted";
+    text.textContent = node.text.slice(0, 160) || "(leer)";
+
+    item.append(title, text);
+    item.onclick = () => {
+      state.nav = [...node.path].map(part => part - 1);
+      saveState();
+      refresh();
+      showTab("editor");
+    };
+    results.appendChild(item);
+  });
+}
+
+function gotoId() {
+  const id = Number($("gotoId").value);
+  if (!Number.isInteger(id) || id < 1 || id > BRANCHES ** DEPTH) {
+    alert("Bitte eine Blatt-ID von 1 bis 729 eingeben.");
+    return;
+  }
+
+  let value = id - 1;
+  const path = Array(DEPTH);
+  for (let index = DEPTH - 1; index >= 0; index--) {
+    path[index] = (value % BRANCHES) + 1;
+    value = Math.floor(value / BRANCHES);
+  }
+
+  state.nav = path.map(part => part - 1);
+  saveState();
+  refresh();
+  showTab("editor");
+}
+
+function gotoPath() {
+  const path = parsePath($("gotoPath").value, true);
+  if (!path) {
+    alert("Pfad muss aus 6 Zahlen von 1 bis 3 bestehen.");
+    return;
+  }
+  state.nav = path.map(part => part - 1);
+  saveState();
+  refresh();
+  showTab("editor");
+}
+
+/*
+ * Algorithmus:
+ * 1. Die 729 Blatttexte werden in Baumreihenfolge gesammelt.
+ * 2. Je drei benachbarte Elemente werden pro Runde zusammengeführt.
+ * 3. Das läuft genau sechsmal bis zu einem Wurzelelement.
+ */
+function reduceThree(items) {
+  const output = [];
+  for (let index = 0; index < items.length; index += BRANCHES) {
+    const children = items.slice(index, index + BRANCHES);
+    const content = children
+      .map(item => typeof item === "string" ? item : item.text || "")
+      .filter(text => text.trim() !== "");
+
+    output.push(content.join("\n"));
+  }
+  return output;
+}
+
+function runReduction() {
+  const leaves = [];
+  (function collect(node) {
+    if (node.children.length === 0) {
+      leaves.push({ id: node.id, text: node.text || "" });
+      return;
+    }
+    node.children.forEach(collect);
+  })(state.tree);
+
+  let current = leaves.map(leaf => leaf.text);
+  const report = [`Start: ${current.length} Blätter`];
+  let round = 1;
+
+  while (current.length > 1) {
+    current = reduceThree(current);
+    report.push(`Runde ${round}: ${current.length} Knoten`);
+    round++;
+  }
+
+  const result = current[0] || "";
+  $("reductionOutput").textContent = result || "(Alle Blattknoten sind leer.)";
+  $("reductionLevels").textContent = report.join(" → ");
+  appendLog("Reduktion berechnet: 729 → 1");
+}
+
+async function copyOutput(elementId) {
+  const text = $(elementId).textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    appendLog("Reduktionsergebnis kopiert");
+  } catch {
+    alert("Kopieren nicht verfügbar. Text bitte manuell markieren.");
+  }
+}
+
+async function copyEditor() {
+  try {
+    await navigator.clipboard.writeText($("editor").value);
+    appendLog("Editor kopiert");
+  } catch {
+    alert("Kopieren nicht verfügbar.");
+  }
+}
+
+function appendLog(text) {
+  state.seek = Number(state.seek || 0) + 1;
+  state.log = Array.isArray(state.log) ? state.log : [];
+  state.log.push({
+    seek: state.seek,
+    time: new Date().toISOString(),
+    path: getCurrentNode().id,
+    text: String(text)
+  });
+  saveState();
+  renderLog();
+  renderStatus();
+  $("seek").textContent = state.seek;
+}
+
+function renderLog() {
+  $("log").textContent = state.log.slice(-100).map(item =>
+    `[${item.seek}] ${new Date(item.time).toLocaleString()} · ${item.path}\n${item.text}`
+  ).join("\n\n") || "ROOT START\n\nNoch keine Einträge.";
+}
+
+function renderStatus() {
+  $("statusDetail").textContent =
+    `STATUS: ${state.halt ? "HALT = AN" : "STABIL"}\n` +
+    `ROOT: JA\nTIEFE: ${DEPTH}\n` +
+    `BLÄTTER: ${BRANCHES ** DEPTH}\n` +
+    `KNOTEN GESAMT: ${countNodes(state.tree)}\n` +
+    `SEEK: ${state.seek}\nLOG: ${state.log.length} EINTRÄGE\n` +
+    `VERSION: ${APP_VERSION}`;
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportJSON() {
+  const payload = {
+    version: APP_VERSION,
+    exportedAt: new Date().toISOString(),
+    state
+  };
+  downloadBlob(
+    new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"}),
+    `NCOS_${Date.now()}.json`
+  );
+  appendLog("JSON exportiert");
+}
+
+function exportTXT() {
+  const lines = [`NC.OS EXPORT\nVersion: ${APP_VERSION}\n`];
+  (function walk(node) {
+    lines.push(
+      "--------------------",
+      `ID: ${node.id}`,
+      `FORMAT: ${node.format}`,
+      "",
+      node.text || ""
+    );
+    node.children.forEach(walk);
+  })(state.tree);
+
+  downloadBlob(
+    new Blob([lines.join("\n")], {type:"text/plain;charset=utf-8"}),
+    `NCOS_${Date.now()}.txt`
+  );
+  appendLog("TXT exportiert");
+}
+
+function downloadCurrentTXT() {
+  const node = getCurrentNode();
+  downloadBlob(
+    new Blob([node.text || ""], {type:"text/plain;charset=utf-8"}),
+    `NCOS_${node.id.replaceAll(".", "_")}.txt`
+  );
+}
+
+function validateTree(node, level = 0) {
+  if (!node || !Array.isArray(node.children) || !Array.isArray(node.path)) {
+    throw new Error("Ungültige Baumstruktur.");
+  }
+  if (level < DEPTH && node.children.length !== BRANCHES) {
+    throw new Error(`Ungültige Kinderanzahl auf Ebene ${level}.`);
+  }
+  if (level === DEPTH && node.children.length !== 0) {
+    throw new Error("Blattknoten dürfen keine Kinder besitzen.");
+  }
+  node.children.forEach(child => validateTree(child, level + 1));
+}
+
+$("importFile").addEventListener("change", event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const importedState = data.state || data;
+      if (!importedState.tree) throw new Error("Baum fehlt.");
+
+      validateTree(importedState.tree);
+      if (!Array.isArray(importedState.log)) importedState.log = [];
+      if (!Array.isArray(importedState.nav)) importedState.nav = [];
+      importedState.version = APP_VERSION;
+      importedState.seek = Number(importedState.seek) || 0;
+      importedState.halt = Boolean(importedState.halt);
+
+      state = importedState;
+      state.nav = state.nav.slice(0, DEPTH);
+      saveState();
+      refresh();
+      $("importReport").textContent =
+        `Import erfolgreich · ${countNodes(state.tree)} Knoten`;
+      appendLog("Import erfolgreich");
+    } catch (error) {
+      alert(`Import fehlgeschlagen: ${error.message}`);
+    }
+  };
+  reader.readAsText(file);
+});
+
+function resetAll() {
+  if (!confirm("Alle lokal gespeicherten Daten löschen?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+$("editor").addEventListener("input", () => {
+  const node = getCurrentNode();
+  $("preview").textContent =
+    `ID: ${node.id}\nFORMAT: ${$("formatSelect").value}\n\n${$("editor").value}`;
+});
+
+$("formatSelect").innerHTML = FORMATS
+  .map(format => `<option value="${format}">${format}</option>`)
+  .join("");
+
+if (!loadState()) {
+  state.tree = buildTree();
+  state.log = [];
+  state.nav = [];
+  state.seek = 0;
+  appendLog("NC.OS 729 gestartet — ROOT = JA");
+}
+
+refresh();
+</script>
+</body>
+</html>
