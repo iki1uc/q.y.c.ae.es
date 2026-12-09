@@ -1,3 +1,7 @@
+// q.y.c.µ.ae.es — aeroro dynamic establishment — SEIN
+// SEIN ist SEIN, wie es ist — SO LASSEN
+// )()()()()()()()()()()()()()()()()()()()(
+
 // ver js . sen — Vitality Move i.m — Schäferzug — On screen Amiga Scene
 // Ich türme auf den Läufer · Side kicke links rechts den Turm · Full Points · Lande · Ladys first · Gentleman · Todeskuss · König Land oder Leben
 
